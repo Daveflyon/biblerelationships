@@ -299,6 +299,41 @@
   outline-offset: 2px;
 }
 
+.bpm-fold-end {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 24px 0 8px;
+}
+
+.bpm-fold-end .bpm-minimise-btn {
+  margin: 0;
+}
+
+.bpm-readon-btn {
+  background: #1F3864;
+  border: 1px solid #1F3864;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.bpm-readon-btn:hover {
+  background: #2c54a0;
+}
+
+.bpm-readon-btn:focus {
+  outline: 2px solid #d97706;
+  outline-offset: 2px;
+}
+
 .bpm-section-controls {
   display: flex;
   justify-content: center;
@@ -564,6 +599,7 @@ body[data-bpm-page="lesson"] {
 @media print {
   .bpm-audio-panel,
   .bpm-minimise-btn,
+  .bpm-readon-btn,
   .bpm-section-controls,
   .bpm-play-section-btn,
   .bpm-play-bar,

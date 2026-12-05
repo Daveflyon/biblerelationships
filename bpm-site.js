@@ -43,12 +43,12 @@
     if (!root) return '';
     var clone = root.cloneNode(true);
     clone.querySelectorAll(
-      'button, select, input, textarea, .answers-toolbar, .answers-note, .flashcard-hint, .flashcard-back, .bpm-minimise-btn, .bpm-play-bar, .bpm-play-section-btn, .toc-container, script, style'
+      'button, select, input, textarea, .answers-toolbar, .answers-note, .flashcard-hint, .flashcard-back, .bpm-minimise-btn, .bpm-readon-btn, .bpm-play-bar, .bpm-play-section-btn, .toc-container, script, style'
     ).forEach(function (el) { el.remove(); });
     return cleanText(clone.textContent || '');
   }
 
-  var SPEAK_SKIP_SEL = 'button, select, input, textarea, .answers-toolbar, .answers-note, .flashcard-hint, .flashcard-back, .bpm-minimise-btn, .bpm-play-bar, .bpm-play-section-btn, .toc-container, script, style';
+  var SPEAK_SKIP_SEL = 'button, select, input, textarea, .answers-toolbar, .answers-note, .flashcard-hint, .flashcard-back, .bpm-minimise-btn, .bpm-readon-btn, .bpm-play-bar, .bpm-play-section-btn, .toc-container, script, style';
 
   function isSpeakSkipped(node) {
     var el = node.nodeType === 1 ? node : node.parentElement;
@@ -941,7 +941,7 @@
     toggle.setAttribute('aria-expanded', 'false');
   }
 
-  function addMinimiseButton(body, onMinimise) {
+  function addMinimiseButton(body, onMinimise, toggle, el) {
     if (!body || body.querySelector('.bpm-minimise-btn')) return;
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -949,7 +949,30 @@
     btn.setAttribute('aria-label', 'Minimise this section');
     btn.innerHTML = '&#9650; Minimise';
     btn.addEventListener('click', onMinimise);
-    body.appendChild(btn);
+    var row = document.createElement('div');
+    row.className = 'bpm-fold-end';
+    if (toggle) row._fold = { toggle: toggle, body: body, el: el || body };
+    row.appendChild(btn);
+    body.appendChild(row);
+  }
+
+  // Read on: close this fold, open the next fold that has a Minimise and bring its heading to the top
+  function linkReadOn() {
+    var rows = $$('.bpm-fold-end').filter(function (r) { return r._fold; });
+    rows.forEach(function (row, i) {
+      var next = rows[i + 1];
+      if (!next || row.querySelector('.bpm-readon-btn')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bpm-readon-btn';
+      btn.innerHTML = 'Read on &#9660;';
+      btn.addEventListener('click', function () {
+        closeCollapsible(row._fold.toggle, row._fold.body);
+        openCollapsible(next._fold.toggle, next._fold.body);
+        next._fold.el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      });
+      row.appendChild(btn);
+    });
   }
 
   function initLessonNav() {
@@ -973,7 +996,7 @@
           addMinimiseButton(body, function () {
             closeCollapsible(toggle, body);
             scrollToView(section);
-          });
+          }, toggle, section);
         }
       } else {
         removePlaySectionUI(section);
@@ -1082,7 +1105,7 @@
         howToBody.classList.remove('open');
         howToBtn.setAttribute('aria-expanded', 'false');
         howToWrap.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
-      });
+      }, howToBtn, howToWrap);
     }
 
     $$('.section-group').forEach(function (group) {
@@ -1092,7 +1115,7 @@
         addMinimiseButton(body, function () {
           setIndexCollapsible(btn, body, false);
           group.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
-        });
+        }, btn, group);
       }
     });
 
@@ -1306,5 +1329,6 @@
     else if (page === 'index') initIndexPage();
     initToc();
     initResponsiveTables();
+    linkReadOn();
   });
 })();
